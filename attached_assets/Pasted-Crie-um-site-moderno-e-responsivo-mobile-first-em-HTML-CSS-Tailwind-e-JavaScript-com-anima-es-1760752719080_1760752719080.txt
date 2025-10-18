@@ -1,0 +1,63 @@
+Crie um site moderno e responsivo (mobile first) em HTML, CSS (Tailwind) e JavaScript, com animações suaves e interface mística e elegante, nas cores roxo escuro, dourado e preto, representando o tema do tarô.
+
+O site deve ter a seguinte estrutura e funcionalidades:
+
+🏠 Página inicial:
+
+Um título tipo “Oráculo do Destino” em uma tipografia mística.
+
+Um botão central “Iniciar Leitura de Tarô”.
+
+Ao clicar, o usuário é direcionado para a tela de pagamento.
+
+💳 Tela de pagamento:
+
+Texto: “Para acessar sua leitura de 3 cartas, faça o pagamento abaixo.”
+
+Integração simulada de pagamento via Pix (falso) — apenas um botão “Confirmar Pagamento”.
+
+Após clicar em “Confirmar Pagamento”, o usuário é redirecionado para a tela de leitura.
+
+🃏 Tela de leitura das cartas:
+
+Mostre 5 cartas viradas para baixo, alinhadas horizontalmente.
+
+Ao usuário clicar em uma carta, ela vira com uma animação 3D mostrando o nome e a imagem da carta.
+
+O usuário pode virar apenas 3 cartas (as outras ficam desabilitadas).
+
+Cada carta é sorteada aleatoriamente de um baralho de 78 cartas do tarô clássico (Arcanos Maiores e Menores).
+
+Após as 3 cartas serem reveladas, mostre abaixo o significado de cada carta (texto breve, já incluso no código).
+
+O site deve ler em voz alta (usando SpeechSynthesis API) o significado de cada carta, uma por vez.
+
+🪄 Extras visuais e técnicos:
+
+Animação de “baralhar” as cartas antes da escolha.
+
+Fundo animado em gradiente escuro com partículas leves (efeito de estrelas ou energia).
+
+Otimizado para uso em celular (modo retrato).
+
+Interface moderna, transições suaves com Framer Motion (se possível) ou CSS transitions.
+
+Código todo em um único projeto (HTML, CSS e JS integrados).
+
+Não é necessário back-end real, o pagamento pode ser apenas simulado.
+
+🎴 Dados das cartas:
+
+Use uma lista em JSON no código com o nome da carta, imagem (use links de imagens públicas ou imagens geradas por placeholder), e um breve significado.
+
+Exemplo:
+
+{
+  "name": "O Louco",
+  "meaning": "Representa novos começos, espontaneidade e liberdade.",
+  "image": "https://example.com/tarot/fool.jpg"
+}
+
+⚙️ Objetivo:
+
+Criar um site completo, interativo e imersivo, que simula uma leitura de tarô com pagamento simbólico, sorteio animado e leitura automática das cartas.
