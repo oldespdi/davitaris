@@ -31,7 +31,7 @@ export default function Payment() {
         setIsLoading(true);
         const response = await apiRequest('POST', '/api/payment/create-pix', {
           sessionId,
-          value: 9.90,
+          value: 5.00,
         });
         const data = await response.json();
         setPixData(data);
