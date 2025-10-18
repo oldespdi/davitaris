@@ -37,11 +37,14 @@ Preferred communication style: Simple, everyday language.
 
 **Server Framework**: Express.js running on Node.js with TypeScript in ESM mode.
 
-**API Design**: RESTful endpoints for tarot reading functionality:
+**API Design**: RESTful endpoints for tarot reading and payment functionality:
 - `POST /api/tarot/generate-reading` - Shuffles and returns 5 random cards for selection
 - `POST /api/tarot/save-reading` - Persists completed reading to storage
 - `GET /api/tarot/readings/:sessionId` - Retrieves reading history by session
 - `GET /api/tarot/cards` - Returns available tarot card data
+- `POST /api/payment/create-pix` - Creates a PIX payment via Pushin Pay API
+- `GET /api/payment/check-status/:sessionId` - Checks payment status by session
+- `POST /api/payment/webhook` - Webhook endpoint for Pushin Pay payment confirmations
 
 **Data Validation**: Zod schemas (via drizzle-zod) validate API request/response payloads, ensuring type safety between client and server.
 
@@ -54,6 +57,7 @@ Preferred communication style: Simple, everyday language.
 **Schema Design**: Drizzle ORM with PostgreSQL dialect defines the data model:
 - `users` table - User authentication (username/password)
 - `tarot_readings` table - Reading history with session tracking, selected card IDs/names, and timestamps
+- `pix_transactions` table - PIX payment tracking with Pushin Pay transaction IDs, QR codes, status, and payment timestamps
 
 **Migration Strategy**: Drizzle Kit manages schema migrations with configuration pointing to PostgreSQL via DATABASE_URL environment variable. The schema is ready for database provisioning.
 
@@ -103,4 +107,4 @@ Preferred communication style: Simple, everyday language.
 - Google Fonts API - Custom mystical typography (Cinzel Decorative, Cormorant Garamond, Inter)
 - Replit-specific plugins - Development banners, error overlays, and cartographer for Replit environment
 
-**Payment Integration**: Currently simulated with a mock Pix payment flow. No actual payment processor is integrated, making this suitable for demonstration purposes.
+**Payment Integration**: Integrated with Pushin Pay API for real PIX payments. The application generates dynamic QR codes, tracks payment status via webhooks, and automatically confirms payments when received. The integration uses secure token-based authentication stored in Replit Secrets.
