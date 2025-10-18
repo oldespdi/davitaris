@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type TarotReading, type InsertTarotReading } from "@shared/schema";
+import { type User, type InsertUser, type TarotReading, type InsertTarotReading, type PixTransaction, type InsertPixTransaction } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -9,15 +9,22 @@ export interface IStorage {
   createTarotReading(reading: InsertTarotReading): Promise<TarotReading>;
   getTarotReadingsBySession(sessionId: string): Promise<TarotReading[]>;
   getAllTarotReadings(): Promise<TarotReading[]>;
+  
+  createPixTransaction(transaction: InsertPixTransaction): Promise<PixTransaction>;
+  getPixTransactionByPushinPayId(pushinPayId: string): Promise<PixTransaction | undefined>;
+  getPixTransactionBySessionId(sessionId: string): Promise<PixTransaction | undefined>;
+  updatePixTransactionStatus(pushinPayId: string, status: string, paidAt?: Date): Promise<PixTransaction | undefined>;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
   private tarotReadings: Map<string, TarotReading>;
+  private pixTransactions: Map<string, PixTransaction>;
 
   constructor() {
     this.users = new Map();
     this.tarotReadings = new Map();
+    this.pixTransactions = new Map();
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -56,6 +63,42 @@ export class MemStorage implements IStorage {
 
   async getAllTarotReadings(): Promise<TarotReading[]> {
     return Array.from(this.tarotReadings.values());
+  }
+
+  async createPixTransaction(insertTransaction: InsertPixTransaction): Promise<PixTransaction> {
+    const id = randomUUID();
+    const transaction: PixTransaction = {
+      ...insertTransaction,
+      id,
+      createdAt: new Date(),
+      paidAt: null,
+    };
+    this.pixTransactions.set(id, transaction);
+    return transaction;
+  }
+
+  async getPixTransactionByPushinPayId(pushinPayId: string): Promise<PixTransaction | undefined> {
+    return Array.from(this.pixTransactions.values()).find(
+      (tx) => tx.pushinPayId === pushinPayId,
+    );
+  }
+
+  async getPixTransactionBySessionId(sessionId: string): Promise<PixTransaction | undefined> {
+    return Array.from(this.pixTransactions.values()).find(
+      (tx) => tx.sessionId === sessionId,
+    );
+  }
+
+  async updatePixTransactionStatus(pushinPayId: string, status: string, paidAt?: Date): Promise<PixTransaction | undefined> {
+    const transaction = await this.getPixTransactionByPushinPayId(pushinPayId);
+    if (transaction) {
+      transaction.status = status;
+      if (paidAt) {
+        transaction.paidAt = paidAt;
+      }
+      this.pixTransactions.set(transaction.id, transaction);
+    }
+    return transaction;
   }
 }
 

@@ -46,3 +46,23 @@ export interface ReadingResponse {
   shuffledCards: TarotCard[];
   timestamp: Date;
 }
+
+export const pixTransactions = pgTable("pix_transactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  pushinPayId: text("pushin_pay_id").notNull().unique(),
+  sessionId: text("session_id").notNull(),
+  value: integer("value").notNull(),
+  status: text("status").notNull(),
+  qrCode: text("qr_code").notNull(),
+  qrCodeBase64: text("qr_code_base64").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  paidAt: timestamp("paid_at"),
+});
+
+export const insertPixTransactionSchema = createInsertSchema(pixTransactions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertPixTransaction = z.infer<typeof insertPixTransactionSchema>;
+export type PixTransaction = typeof pixTransactions.$inferSelect;
