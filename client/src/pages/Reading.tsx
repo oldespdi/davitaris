@@ -1,30 +1,74 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { RotateCcw } from 'lucide-react';
 import { useLocation } from 'wouter';
+import { useMutation } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
 import StarfieldBackground from '@/components/StarfieldBackground';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import TarotCard from '@/components/TarotCard';
 import CardMeaning from '@/components/CardMeaning';
-import { tarotCards, type TarotCard as TarotCardType } from '@/data/tarotCards';
+import { type TarotCard as TarotCardType } from '@/data/tarotCards';
+import { useToast } from '@/hooks/use-toast';
+
+interface ReadingData {
+  sessionId: string;
+  selectedCards: TarotCardType[];
+  shuffledCards: TarotCardType[];
+}
 
 export default function Reading() {
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const sessionId = useMemo(() => `session-${Date.now()}`, []);
   const [shuffledCards, setShuffledCards] = useState<TarotCardType[]>([]);
   const [selectedCards, setSelectedCards] = useState<TarotCardType[]>([]);
   const [flippedIndices, setFlippedIndices] = useState<Set<number>>(new Set());
   const [currentSpeakingIndex, setCurrentSpeakingIndex] = useState<number>(-1);
   const [isShuffling, setIsShuffling] = useState(true);
 
+  const generateReadingMutation = useMutation<ReadingData>({
+    mutationFn: async () => {
+      const response = await apiRequest('POST', '/api/tarot/generate-reading', { sessionId });
+      return await response.json();
+    },
+    onSuccess: (data) => {
+      setShuffledCards(data.shuffledCards);
+      setTimeout(() => {
+        setIsShuffling(false);
+      }, 1500);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Erro ao carregar cartas",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const saveReadingMutation = useMutation({
+    mutationFn: async (data: { cardIds: string; cardNames: string }) => {
+      const response = await apiRequest('POST', '/api/tarot/save-reading', {
+        sessionId,
+        cardIds: data.cardIds,
+        cardNames: data.cardNames,
+      });
+      return await response.json();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Erro ao salvar leitura",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   useEffect(() => {
-    const shuffled = [...tarotCards].sort(() => Math.random() - 0.5).slice(0, 5);
-    setShuffledCards(shuffled);
-    
-    setTimeout(() => {
-      setIsShuffling(false);
-    }, 1500);
+    generateReadingMutation.mutate();
   }, []);
 
   const handleCardFlip = (index: number) => {
@@ -33,7 +77,15 @@ export default function Reading() {
     const newFlipped = new Set(flippedIndices);
     newFlipped.add(index);
     setFlippedIndices(newFlipped);
-    setSelectedCards([...selectedCards, shuffledCards[index]]);
+    
+    const newSelectedCards = [...selectedCards, shuffledCards[index]];
+    setSelectedCards(newSelectedCards);
+
+    if (newSelectedCards.length === 3) {
+      const cardIds = newSelectedCards.map(c => c.id).join(',');
+      const cardNames = newSelectedCards.map(c => c.name).join(',');
+      saveReadingMutation.mutate({ cardIds, cardNames });
+    }
   };
 
   useEffect(() => {
@@ -78,6 +130,18 @@ export default function Reading() {
     setLocation('/');
   };
 
+  if (generateReadingMutation.isPending || isShuffling) {
+    return (
+      <div className="min-h-screen relative flex items-center justify-center">
+        <StarfieldBackground />
+        <div className="relative z-10 text-center space-y-4">
+          <div className="w-16 h-16 border-4 border-ring border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-ring font-serif">Preparando as cartas místicas...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen relative">
       <StarfieldBackground />
@@ -101,16 +165,6 @@ export default function Reading() {
                   : 'Suas cartas foram reveladas. Ouça atentamente sua leitura.'}
               </p>
             </div>
-
-            {isShuffling && (
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-ring font-serif italic"
-              >
-                Embaralhando as cartas místicas...
-              </motion.p>
-            )}
 
             <div className="flex flex-wrap justify-center gap-4 md:gap-6 py-8">
               {shuffledCards.map((card, index) => (
